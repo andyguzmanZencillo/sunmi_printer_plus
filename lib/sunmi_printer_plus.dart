@@ -143,15 +143,23 @@ class SunmiPrinter {
         await setFontSize(style.fontSize!);
       }
 
-      if (style.bold != null) {
-        if (style.bold == true) {
-          await bold();
-        }
+      if (style.bold == true) {
+        await bold();
       }
     }
-    Map<String, dynamic> arguments = <String, dynamic>{"text": '$text\n'};
+
+    // Igual que la librería vieja:
+    // ESC 3 0 => line spacing en 0
+    await printRawData(Uint8List.fromList([0x1B, 0x33, 0x00]));
+
+    final Map<String, dynamic> arguments = <String, dynamic>{
+      "text": '$text\n',
+    };
+
     await _channel.invokeMethod("PRINT_TEXT", arguments);
-    await initPrinter();
+
+    // No resetees la impresora aquí, porque puede volver al espacio normal.
+    // await initPrinter();
   }
 
   ///*printRow*
